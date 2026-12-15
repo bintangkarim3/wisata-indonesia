@@ -30,3 +30,90 @@ Future<void> pickDateAndAdd(
       SnackBar(content: Text(error ?? '${item.name} masuk keranjang')),
     );
 }
+
+/// Untuk penginapan (rentang tanggal) dan kendaraan (tanggal + durasi).
+Future<void> pickScheduleAndAdd(
+  BuildContext context,
+  CartController cart,
+  PriceUnit unit,
+  CartItem Function(DateTime start, DateTime? end, int? duration) build,
+) async {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final last = today.add(const Duration(days: 365));
+  DateTime start;
+  DateTime? end;
+  int? duration;
+
+  if (unit == PriceUnit.perNight) {
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: today,
+      lastDate: last,
+      helpText: 'Pilih tanggal masuk dan keluar',
+    );
+    if (range == null || !context.mounted) return;
+    start = range.start;
+    end = range.end;
+  } else {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: today,
+      firstDate: today,
+      lastDate: last,
+      helpText: 'Pilih tanggal',
+    );
+    if (date == null || !context.mounted) return;
+    start = date;
+    if (unit == PriceUnit.perDay || unit == PriceUnit.perHour) {
+      duration = await _askDuration(context, unit);
+      if (duration == null || !context.mounted) return;
+    }
+  }
+
+  final item = build(start, end, duration);
+  final error = await cart.add(item);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(error ?? '${item.name} masuk keranjang')),
+    );
+}
+
+Future<int?> _askDuration(BuildContext context, PriceUnit unit) {
+  final label = unit == PriceUnit.perDay ? 'hari' : 'jam';
+  var value = 1;
+  return showDialog<int>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) => AlertDialog(
+        title: Text('Lama sewa ($label)'),
+        content: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.remove_circle_outline),
+              onPressed: value > 1 ? () => setState(() => value--) : null,
+            ),
+            Text('$value $label'),
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: () => setState(() => value++),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, value),
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

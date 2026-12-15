@@ -18,6 +18,7 @@ class TripOption {
     required this.type,
     this.capacity,
     this.available = true,
+    this.priceUnit = PriceUnit.perTicket,
   });
 
   final String id;
@@ -36,6 +37,9 @@ class TripOption {
 
   /// False kalau tidak bisa dipesan (misalnya kamar habis).
   final bool available;
+
+  /// Satuan harga: penginapan per malam, kendaraan sesuai data server.
+  final PriceUnit priceUnit;
 }
 
 /// Daftar penginapan atau kendaraan terdekat dari sebuah destinasi,
@@ -99,6 +103,7 @@ class _PickListScreenState extends State<PickListScreen> {
       type: CartItemType.accommodation,
       capacity: ok ? a.roomsAvailable : null,
       available: ok,
+      priceUnit: PriceUnit.perNight,
     );
   }
 
@@ -127,6 +132,7 @@ class _PickListScreenState extends State<PickListScreen> {
       price: t.basePrice,
       priceText: '${rupiah(t.basePrice)}$unit',
       type: CartItemType.transport,
+      priceUnit: PriceUnit.fromServer(t.priceUnit),
       // Kapasitas kendaraan = jumlah kursi (info), bukan batas jumlah unit.
     );
   }
@@ -176,16 +182,20 @@ class _PickListScreenState extends State<PickListScreen> {
                 icon: const Icon(Icons.add_shopping_cart),
                 onPressed: !o.available
                     ? null
-                    : () => pickDateAndAdd(
+                    : () => pickScheduleAndAdd(
                         context,
                         widget.cart,
-                        (date) => CartItem(
+                        o.priceUnit,
+                        (start, end, duration) => CartItem(
                           id: o.id,
                           type: o.type,
                           name: o.name,
                           unitPrice: o.price,
+                          priceUnit: o.priceUnit,
                           capacity: o.capacity,
-                          date: date,
+                          startDate: start,
+                          endDate: end,
+                          duration: duration,
                         ),
                       ),
               ),

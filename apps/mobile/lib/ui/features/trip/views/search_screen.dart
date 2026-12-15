@@ -123,7 +123,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       id: results[i].id,
                       type: CartItemType.destination,
                       name: results[i].name,
-                      unitPrice: results[i].ticketPrice ?? 0,
+                      unitPrice: results[i].ticketPrice,
                       date: date,
                     ),
                   ),
