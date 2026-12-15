@@ -130,3 +130,38 @@ class MockDestinationSearch implements DestinationSearch {
     return _all.where((d) => d.name.toLowerCase().contains(q)).toList();
   }
 }
+
+/// Pencarian lewat API asli (`TripApi.searchDestinations`, server Sprint 4).
+/// Dipakai kalau `ApiConfig.useMock` bernilai false.
+class ApiDestinationSearch implements DestinationSearch {
+  ApiDestinationSearch(this.api);
+
+  final TripApi api;
+
+  @override
+  Future<List<DestinationResult>> search(String query) async {
+    final page = await api.searchDestinations(query);
+    return page.data
+        .map(
+          (d) => DestinationResult(
+            id: d.id,
+            name: d.name,
+            latitude: d.latitude,
+            longitude: d.longitude,
+            ratingAvg: d.ratingAvg,
+            // Server belum selalu mengirim harga tiket; null = belum tersedia.
+            ticketPrice: d.ticketPrice,
+            packages: d.paket
+                .map(
+                  (p) => PackageInfo(
+                    title: p.title,
+                    basePrice: p.basePrice,
+                    partnerName: p.partnerName,
+                  ),
+                )
+                .toList(),
+          ),
+        )
+        .toList();
+  }
+}

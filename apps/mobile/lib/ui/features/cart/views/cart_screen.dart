@@ -4,6 +4,7 @@ import '../../../../data/repositories/trip_api.dart';
 import '../../../../domain/models/cart_item.dart';
 import '../../../core/format.dart';
 import '../view_models/cart_controller.dart';
+import 'add_to_cart.dart';
 import 'checkout_screen.dart';
 import 'price_line.dart';
 
@@ -68,6 +69,94 @@ class CartScreen extends StatelessWidget {
     _showError(context, error);
   }
 
+  /// Ubah tanggal masuk dan keluar penginapan.
+  Future<void> _changeRange(BuildContext context, CartItem item) async {
+    final n = DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    final firstDate = demoAllowPastDates
+        ? today.subtract(const Duration(days: 365))
+        : today;
+    final lastDate = today.add(const Duration(days: 365));
+
+    // Rentang awal harus berada di antara firstDate dan lastDate, kalau tidak
+    // date picker error (misalnya item tersimpan bertanggal sudah lewat).
+    var start = item.startDate ?? today;
+    var end = item.endDate ?? start.add(const Duration(days: 1));
+    if (start.isBefore(firstDate)) start = firstDate;
+    if (start.isAfter(lastDate)) start = lastDate;
+    if (end.isBefore(start)) end = start;
+    if (end.isAfter(lastDate)) end = lastDate;
+
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDateRange: DateTimeRange(start: start, end: end),
+      helpText: 'Pilih tanggal masuk dan keluar',
+    );
+    if (range == null || !context.mounted) return;
+    final error = await cart.updateDates(
+      item.key,
+      startDate: range.start,
+      endDate: range.end,
+    );
+    if (!context.mounted) return;
+    _showError(context, error);
+  }
+
+  /// Ubah lama sewa kendaraan (hari atau jam).
+  Future<void> _changeDuration(BuildContext context, CartItem item) async {
+    final d = await askDuration(
+      context,
+      item.priceUnit,
+      initial: item.duration ?? 1,
+      confirmLabel: 'Simpan',
+    );
+    if (d == null || !context.mounted) return;
+    final error = await cart.updateDates(item.key, duration: d);
+    if (!context.mounted) return;
+    _showError(context, error);
+  }
+
+  /// Tombol ubah tanggal, sesuai jenis item: rentang tanggal untuk penginapan,
+  /// tanggal dan lama sewa untuk kendaraan per hari atau per jam.
+  Widget _scheduleRow(BuildContext context, CartItem item) {
+    final style = TextButton.styleFrom(
+      padding: const EdgeInsets.only(right: 12),
+      minimumSize: const Size(0, 32),
+    );
+    final isRange = item.priceUnit == PriceUnit.perNight;
+    final hasDuration =
+        item.priceUnit == PriceUnit.perDay ||
+        item.priceUnit == PriceUnit.perHour;
+    final unitLabel = item.priceUnit == PriceUnit.perDay ? 'hari' : 'jam';
+    return Wrap(
+      children: [
+        TextButton.icon(
+          style: style,
+          icon: const Icon(Icons.event, size: 18),
+          label: Text(
+            item.startDate == null
+                ? 'Pilih tanggal'
+                : isRange
+                ? scheduleLine(item)
+                : dateLabel(item.startDate!),
+          ),
+          onPressed: () => isRange
+              ? _changeRange(context, item)
+              : _changeDate(context, item),
+        ),
+        if (hasDuration)
+          TextButton.icon(
+            style: style,
+            icon: const Icon(Icons.timer_outlined, size: 18),
+            label: Text('Lama sewa: ${item.duration ?? 1} $unitLabel'),
+            onPressed: () => _changeDuration(context, item),
+          ),
+      ],
+    );
+  }
+
   Widget _tile(BuildContext context, CartItem item) {
     return Column(
       children: [
@@ -77,17 +166,7 @@ class CartScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(priceLine(cart, item)),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 32),
-                ),
-                icon: const Icon(Icons.event, size: 18),
-                label: Text(
-                  item.date == null ? 'Pilih tanggal' : dateLabel(item.date!),
-                ),
-                onPressed: () => _changeDate(context, item),
-              ),
+              _scheduleRow(context, item),
             ],
           ),
           trailing: Row(

@@ -32,6 +32,7 @@ Future<void> pickDateAndAdd(
 }
 
 /// Untuk penginapan (rentang tanggal) dan kendaraan (tanggal + durasi).
+/// Tiket destinasi tetap memakai [pickDateAndAdd].
 Future<void> pickScheduleAndAdd(
   BuildContext context,
   CartController cart,
@@ -66,7 +67,7 @@ Future<void> pickScheduleAndAdd(
     if (date == null || !context.mounted) return;
     start = date;
     if (unit == PriceUnit.perDay || unit == PriceUnit.perHour) {
-      duration = await _askDuration(context, unit);
+      duration = await askDuration(context, unit);
       if (duration == null || !context.mounted) return;
     }
   }
@@ -81,9 +82,15 @@ Future<void> pickScheduleAndAdd(
     );
 }
 
-Future<int?> _askDuration(BuildContext context, PriceUnit unit) {
+/// Kotak pilih lama sewa (hari atau jam). Mengembalikan `null` kalau dibatalkan.
+Future<int?> askDuration(
+  BuildContext context,
+  PriceUnit unit, {
+  int initial = 1,
+  String confirmLabel = 'Tambah',
+}) {
   final label = unit == PriceUnit.perDay ? 'hari' : 'jam';
-  var value = 1;
+  var value = initial;
   return showDialog<int>(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -110,7 +117,7 @@ Future<int?> _askDuration(BuildContext context, PriceUnit unit) {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, value),
-            child: const Text('Tambah'),
+            child: Text(confirmLabel),
           ),
         ],
       ),

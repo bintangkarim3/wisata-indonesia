@@ -26,7 +26,11 @@ class _NusantaraGoAppState extends State<NusantaraGoApp> {
   // Ganti ke HttpTripApi(baseUrl: 'http://<alamat-backend>') kalau backend sudah siap.
   late final TripApi _api = widget.api ?? ApiConfig.create();
   late final CartController _cart = widget.cart ?? CartController();
-  late final DestinationSearch _search = widget.search ?? MockDestinationSearch();
+  late final DestinationSearch _search =
+      widget.search ??
+      (ApiConfig.useMock
+          ? MockDestinationSearch()
+          : ApiDestinationSearch(_api));
 
   @override
   void initState() {

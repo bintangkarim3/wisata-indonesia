@@ -101,8 +101,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ListTile(
                     title: Text(item.name),
                     subtitle: Text(
-                      '${_typeLabel(item.type)} • '
-                      '${item.date == null ? 'tanggal belum dipilih' : dateLabel(item.date!)}\n'
+                      '${_typeLabel(item.type)} • ${scheduleLine(item)}\n'
                       '${priceLine(cart, item)}',
                     ),
                     isThreeLine: true,
