@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'data/repositories/mock_trip_api.dart';
+import 'data/api_config.dart';
 import 'data/repositories/trip_api.dart';
 import 'ui/features/cart/view_models/cart_controller.dart';
 import 'ui/features/trip/view_models/destination_search.dart';
@@ -24,7 +24,7 @@ class NusantaraGoApp extends StatefulWidget {
 
 class _NusantaraGoAppState extends State<NusantaraGoApp> {
   // Ganti ke HttpTripApi(baseUrl: 'http://<alamat-backend>') kalau backend sudah siap.
-  late final TripApi _api = widget.api ?? MockTripApi();
+  late final TripApi _api = widget.api ?? ApiConfig.create();
   late final CartController _cart = widget.cart ?? CartController();
   late final DestinationSearch _search = widget.search ?? MockDestinationSearch();
 
