@@ -26,6 +26,22 @@ Future<void> _confirmDate(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Pilih rentang tanggal penginapan: hari ini sampai besok (1 malam), lalu simpan.
+Future<void> _confirmRange(WidgetTester tester) async {
+  final now = DateTime.now();
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  await tester.tap(find.text('${now.day}').first);
+  await tester.pump();
+  await tester.tap(find.text('${tomorrow.day}').first);
+  await tester.pump();
+  await tester.tap(
+    find.byWidgetPredicate(
+      (w) => w is Text && (w.data ?? '').toLowerCase() == 'save',
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -83,7 +99,7 @@ void main() {
     expect(find.text('[DEMO] Homestay Malioboro'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.add_shopping_cart).first);
     await tester.pumpAndSettle();
-    await _confirmDate(tester);
+    await _confirmRange(tester);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -98,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add_shopping_cart).first);
     await tester.pumpAndSettle();
-    await _confirmDate(tester);
+    await _confirmRange(tester);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await _openCartTab(tester);
