@@ -54,8 +54,7 @@ class CartController extends ChangeNotifier {
 
   /// Total harga dalam Rupiah. Item tanpa harga tidak ikut dihitung; cek
   /// [hasUnpricedItems] untuk memberi catatan di layar.
-  int get totalPrice =>
-      _items.fold(0, (sum, i) => sum + (subtotalOf(i) ?? 0));
+  int get totalPrice => _items.fold(0, (sum, i) => sum + (subtotalOf(i) ?? 0));
 
   /// Total satu jenis item (untuk ringkasan per kelompok di keranjang).
   int groupTotal(CartItemType type) => _items
@@ -74,7 +73,8 @@ class CartController extends ChangeNotifier {
     final candidate = existing == null
         ? item
         : existing.copyWith(quantity: existing.quantity + item.quantity);
-    final error = _checkItem(item) ??
+    final error =
+        _checkItem(item) ??
         _checkSameDates(existing, item) ??
         _checkQuantity(candidate);
     if (error != null) return error;
@@ -128,11 +128,18 @@ class CartController extends ChangeNotifier {
         startDate != null &&
         old.priceUnit == PriceUnit.perNight &&
         oldNights != null) {
-      newEnd = DateTime(startDate.year, startDate.month, startDate.day + oldNights);
+      newEnd = DateTime(
+        startDate.year,
+        startDate.month,
+        startDate.day + oldNights,
+      );
     }
 
-    final candidate =
-        old.copyWith(startDate: startDate, endDate: newEnd, duration: duration);
+    final candidate = old.copyWith(
+      startDate: startDate,
+      endDate: newEnd,
+      duration: duration,
+    );
     final error = _checkItem(candidate);
     if (error != null) return error;
     _items[index] = candidate;
@@ -208,18 +215,20 @@ class CartController extends ChangeNotifier {
     return null;
   }
 
-  /// Item yang sama tidak boleh digabung kalau tanggalnya berbeda.
+  /// Item yang sama hanya digabung jika tanggal dan durasinya cocok.
   String? _checkSameDates(CartItem? existing, CartItem added) {
     if (existing == null) return null;
     bool same(DateTime? a, DateTime? b) =>
         (a == null && b == null) ||
         (a != null && b != null && _dateOnly(a) == _dateOnly(b));
+
     if (same(existing.startDate, added.startDate) &&
-        same(existing.endDate, added.endDate)) {
+        same(existing.endDate, added.endDate) &&
+        existing.duration == added.duration) {
       return null;
     }
-    return '${added.name} sudah ada di keranjang dengan tanggal berbeda. '
-        'Ubah tanggalnya di keranjang.';
+    return '${added.name} sudah ada di keranjang dengan tanggal atau durasi berbeda. '
+        'Ubah tanggal atau durasinya di keranjang.';
   }
 
   Future<void> _commit() async {
