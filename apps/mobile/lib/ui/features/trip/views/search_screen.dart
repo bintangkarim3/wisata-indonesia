@@ -10,10 +10,6 @@ import '../../cart/views/add_to_cart.dart';
 import '../view_models/destination_search.dart';
 import 'destination_nearby_screen.dart';
 
-/// Hasil pencarian tidak membawa harga tiket (lihat README apps/mobile),
-/// jadi harga tiket destinasi sementara memakai angka tetap ini.
-const demoTicketPrice = 25000;
-
 /// Layar telusur destinasi: kolom pencarian dan daftar hasil.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({
@@ -94,7 +90,9 @@ class _SearchScreenState extends State<SearchScreen> {
               }
               if (snap.hasError) {
                 final e = snap.error;
-                final msg = e is TripApiException ? e.message : 'Gagal memuat data';
+                final msg = e is TripApiException
+                    ? e.message
+                    : 'Gagal memuat data';
                 return Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -125,7 +123,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       id: results[i].id,
                       type: CartItemType.destination,
                       name: results[i].name,
-                      unitPrice: demoTicketPrice,
+                      unitPrice: results[i].ticketPrice ?? 0,
                       date: date,
                     ),
                   ),
@@ -166,18 +164,31 @@ class _ResultCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(result.name,
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      result.name,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
                         const Icon(Icons.star, size: 16),
                         const SizedBox(width: 4),
-                        Text(rating == null ? 'Belum ada rating' : rating.toStringAsFixed(1)),
-                        if (result.address != null) Text(' • ${result.address}'),
+                        Text(
+                          rating == null
+                              ? 'Belum ada rating'
+                              : rating.toStringAsFixed(1),
+                        ),
+                        if (result.address != null)
+                          Text(' • ${result.address}'),
                       ],
                     ),
-                    Text('Tiket ${rupiah(demoTicketPrice)}'),
+                    Text(
+                      result.ticketPrice == null
+                          ? 'Harga tiket belum tersedia'
+                          : result.ticketPrice == 0
+                          ? 'Tiket gratis'
+                          : 'Tiket ${rupiah(result.ticketPrice!)}',
+                    ),
                     if (result.packages.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Wrap(
@@ -186,15 +197,19 @@ class _ResultCard extends StatelessWidget {
                         children: [
                           for (final p in result.packages)
                             Chip(
-                              label: Text('${p.title} • ${rupiah(p.basePrice)}'),
+                              label: Text(
+                                '${p.title} • ${rupiah(p.basePrice)}',
+                              ),
                               visualDensity: VisualDensity.compact,
                             ),
                         ],
                       ),
                     ],
                     const SizedBox(height: 4),
-                    Text('Ketuk untuk lihat penginapan dan kendaraan terdekat',
-                        style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      'Ketuk untuk lihat penginapan dan kendaraan terdekat',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
