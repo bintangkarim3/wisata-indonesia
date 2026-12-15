@@ -21,3 +21,21 @@ String priceLine(CartController cart, CartItem item) {
 String? unpricedNote(CartController cart) => cart.hasUnpricedItems
     ? 'Total belum termasuk item yang harganya belum tersedia.'
     : null;
+
+/// Keterangan jadwal satu item: tanggal, rentang tanggal dan jumlah malam
+/// (penginapan), atau tanggal mulai dan lama sewa (kendaraan).
+String scheduleLine(CartItem item) {
+  final s = item.startDate;
+  if (s == null) return 'Tanggal belum dipilih';
+  final e = item.endDate;
+  return switch (item.priceUnit) {
+    PriceUnit.perNight =>
+      e == null
+          ? dateLabel(s)
+          : '${dateLabel(s)} – ${dateLabel(e)} '
+                '(${CartController.nightsOf(item) ?? 1} malam)',
+    PriceUnit.perDay => '${dateLabel(s)} • ${item.duration ?? 1} hari',
+    PriceUnit.perHour => '${dateLabel(s)} • ${item.duration ?? 1} jam',
+    PriceUnit.perTicket || PriceUnit.perTrip => dateLabel(s),
+  };
+}
