@@ -66,6 +66,11 @@ class SearchDestination {
   final int jumlahPaket;
   final List<PackageSummary> paket;
 
+  /// Harga tiket masuk per orang. `null` = belum tersedia (server #16 belum
+  /// mengirimnya; nanti diisi dari data tiket Squad 2). Nama field JSON
+  /// `ticket_price` masih usulan, konfirmasi dulu dengan Squad 2.
+  final int? ticketPrice;
+
   const SearchDestination({
     required this.id,
     required this.name,
@@ -77,6 +82,7 @@ class SearchDestination {
     this.rekomendasi,
     required this.jumlahPaket,
     required this.paket,
+    this.ticketPrice,
   });
 
   factory SearchDestination.fromJson(Map<String, dynamic> j) =>
@@ -95,6 +101,8 @@ class SearchDestination {
         paket: ((j['paket'] as List?) ?? const [])
             .map((e) => PackageSummary.fromJson(e as Map<String, dynamic>))
             .toList(),
+        ticketPrice:
+            j['ticket_price'] == null ? null : asInt(j['ticket_price']),
       );
 }
 

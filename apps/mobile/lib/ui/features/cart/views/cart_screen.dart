@@ -5,6 +5,7 @@ import '../../../../domain/models/cart_item.dart';
 import '../../../core/format.dart';
 import '../view_models/cart_controller.dart';
 import 'checkout_screen.dart';
+import 'price_line.dart';
 
 /// Hanya untuk demo: true membuka date picker ke belakang supaya aturan
 /// "tanggal tidak boleh lewat" bisa ditunjukkan (skrip demo langkah 10).
@@ -75,10 +76,7 @@ class CartScreen extends StatelessWidget {
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${rupiah(item.unitPrice)} × ${item.quantity} = '
-                '${rupiah(item.subtotal)}',
-              ),
+              Text(priceLine(cart, item)),
               TextButton.icon(
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
@@ -133,7 +131,7 @@ class CartScreen extends StatelessWidget {
         for (final type in CartItemType.values) {
           final group = cart.items.where((i) => i.type == type).toList();
           if (group.isEmpty) continue;
-          final groupTotal = group.fold<int>(0, (sum, i) => sum + i.subtotal);
+          final groupTotal = cart.groupTotal(type);
           rows.add(
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -178,6 +176,11 @@ class CartScreen extends StatelessWidget {
                           rupiah(cart.totalPrice),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
+                        if (unpricedNote(cart) != null)
+                          Text(
+                            unpricedNote(cart)!,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                       ],
                     ),
                   ),

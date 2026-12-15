@@ -4,6 +4,7 @@ import '../../../../data/repositories/trip_api.dart';
 import '../../../../domain/models/cart_item.dart';
 import '../../../core/format.dart';
 import '../view_models/cart_controller.dart';
+import 'price_line.dart';
 
 /// Ringkasan checkout: daftar item dan total akhir.
 class CheckoutScreen extends StatefulWidget {
@@ -102,10 +103,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     subtitle: Text(
                       '${_typeLabel(item.type)} • '
                       '${item.date == null ? 'tanggal belum dipilih' : dateLabel(item.date!)}\n'
-                      '${item.quantity} × ${rupiah(item.unitPrice)}',
+                      '${priceLine(cart, item)}',
                     ),
                     isThreeLine: true,
-                    trailing: Text(rupiah(item.subtotal)),
+                    trailing: Text(
+                      cart.subtotalOf(item) == null
+                          ? '-'
+                          : rupiah(cart.subtotalOf(item)!),
+                    ),
                   ),
               ],
             ),
@@ -125,6 +130,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ),
                   ],
                 ),
+                if (unpricedNote(cart) != null)
+                  Text(
+                    unpricedNote(cart)!,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _busy || cart.isEmpty ? null : _book,
