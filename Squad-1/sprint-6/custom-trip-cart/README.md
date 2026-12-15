@@ -29,6 +29,6 @@ Folder ini berisi dokumentasi sprint. Panduan pemakaian kode ada di `apps/mobile
 ## Batasan yang diketahui
 
 - Hasil `nearbyDestinations` tidak membawa harga, jadi `unitPrice` harus diambil dari sumber lain.
-- Harga tiket destinasi di layar telusur memakai angka tetap Rp 25.000, karena hasil pencarian tidak membawa harga tiket.
-- Subtotal penginapan belum menghitung jumlah malam, dan kendaraan belum membedakan harga per hari dan per perjalanan.
+- Harga tiket mengikuti data destinasi. Jika harga belum tersedia, aplikasi menampilkan keterangan dan item tersebut tidak ikut dihitung dalam total keranjang.
+- Subtotal penginapan dihitung dari harga per malam × jumlah kamar × jumlah malam. Subtotal kendaraan per hari atau per jam dihitung dari harga satuan × jumlah kendaraan × durasi sewa. Untuk kendaraan per perjalanan, subtotal dihitung dari harga per perjalanan × jumlah kendaraan.
 - Pemesanan belum tersimpan di server.
