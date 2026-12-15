@@ -43,6 +43,7 @@ class MockTripApi implements TripApi {
         rekomendasi: Recommendation(
             skor: 1, tingkat: 'PRIORITAS', modelVersion: 'mock', bagianData: 'uji'),
         jumlahPaket: 1,
+        ticketPrice: 25000, // contoh yang punya harga tiket
         paket: [
           PackageSummary(
             packageId: 'pkg-1',
