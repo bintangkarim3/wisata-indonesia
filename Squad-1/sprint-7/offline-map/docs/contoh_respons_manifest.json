@@ -1,0 +1,74 @@
+{
+  "data": {
+    "region": {
+      "regency_id": 5315,
+      "name": "Kabupaten Manggarai Barat",
+      "province_id": 53,
+      "province_name": "Nusa Tenggara Timur",
+      "destination_count": 4
+    },
+    "version": "5b2061f5d943",
+    "bbox": {
+      "west": 119.471827,
+      "south": -8.668087,
+      "east": 119.905873,
+      "north": -8.478613
+    },
+    "center": {
+      "lat": -8.57335,
+      "lng": 119.68885
+    },
+    "padding_km": 2,
+    "tiles": {
+      "url_template": "https://tiles.example.com/{z}/{x}/{y}.png",
+      "zoom_min": 10,
+      "zoom_max": 14,
+      "levels": [
+        {
+          "z": 10,
+          "x_min": 851,
+          "x_max": 853,
+          "y_min": 536,
+          "y_max": 536,
+          "count": 3
+        },
+        {
+          "z": 11,
+          "x_min": 1703,
+          "x_max": 1706,
+          "y_min": 1072,
+          "y_max": 1073,
+          "count": 8
+        },
+        {
+          "z": 12,
+          "x_min": 3407,
+          "x_max": 3412,
+          "y_min": 2144,
+          "y_max": 2147,
+          "count": 24
+        },
+        {
+          "z": 13,
+          "x_min": 6814,
+          "x_max": 6824,
+          "y_min": 4289,
+          "y_max": 4294,
+          "count": 66
+        },
+        {
+          "z": 14,
+          "x_min": 13629,
+          "x_max": 13649,
+          "y_min": 8579,
+          "y_max": 8588,
+          "count": 210
+        }
+      ],
+      "total_tiles": 311,
+      "estimated_bytes": 6220000,
+      "estimated_mb": 5.9
+    },
+    "destinations_url": "/api/v1/offline-maps/regions/5315/destinations"
+  }
+}
