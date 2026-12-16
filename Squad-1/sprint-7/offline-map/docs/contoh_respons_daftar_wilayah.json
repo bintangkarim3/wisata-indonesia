@@ -1,0 +1,39 @@
+{
+  "data": [
+    {
+      "regency_id": 5315,
+      "name": "Kabupaten Manggarai Barat",
+      "province_id": 53,
+      "province_name": "Nusa Tenggara Timur",
+      "destination_count": 4,
+      "bbox": {
+        "west": 119.49,
+        "south": -8.65,
+        "east": 119.8877,
+        "north": -8.4967
+      },
+      "last_updated": "2026-12-14T05:09:01.446Z",
+      "manifest_url": "/api/v1/offline-maps/regions/5315/manifest"
+    },
+    {
+      "regency_id": 5317,
+      "name": "Kabupaten Sumba Barat Daya",
+      "province_id": 53,
+      "province_name": "Nusa Tenggara Timur",
+      "destination_count": 1,
+      "bbox": {
+        "west": 119.055,
+        "south": -9.602,
+        "east": 119.055,
+        "north": -9.602
+      },
+      "last_updated": "2026-12-14T05:09:01.446Z",
+      "manifest_url": "/api/v1/offline-maps/regions/5317/manifest"
+    }
+  ],
+  "meta": {
+    "count": 2,
+    "limit": 50,
+    "offset": 0
+  }
+}
