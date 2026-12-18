@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NusantaraGo · Portal Inventori Penginapan &amp; Armada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>
+          </svg>
+        </span>
+        <span>NusantaraGo</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link">Rekomendasi</a>
+        <a href="builder.html" class="nav-link">Kustomisasi</a>
+        <button type="button" id="openSavedBtn" class="nav-link">
+          Riwayat <span id="savedCountBadge" class="count-badge empty">0</span>
+        </button>
+        <a href="mitra.html" class="nav-link active" aria-current="page">Inventori</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container agency-page">
+    <div class="agency-toolbar">
+      <div>
+        <h1>Portal Inventori Penginapan &amp; Armada</h1>
+        <span class="field-hint">Kelola ketersediaan kamar, unit armada, tarif harian, dan titik jemput di setiap destinasi.</span>
+      </div>
+      <div class="agency-controls">
+        <select id="mitraDestFilter" class="field-select" aria-label="Filter destinasi"></select>
+        <a href="builder.html" class="btn-outline">Lihat Kustomisasi</a>
+        <button type="button" id="toggleAddPanelBtn" class="btn-accent" aria-expanded="false">+ Tambah Komponen</button>
+        <button type="button" id="resetInventoryBtn" class="btn-outline">Reset</button>
+      </div>
+    </div>
+
+    <div id="mitraKpiGrid" class="kpi-strip" aria-label="Ringkasan inventori mitra"></div>
+
+    <section id="addItemPanel" class="collapsible-panel hidden" aria-hidden="true" aria-label="Formulir tambah komponen inventori">
+      <div class="inline-form-card">
+        <div class="stays-toolbar">
+          <h2>Tambah Penginapan atau Armada Baru</h2>
+        </div>
+
+        <form id="addItemForm">
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="addKindSelect">Jenis Komponen</label>
+              <select class="field-input" id="addKindSelect">
+                <option value="accommodation">Penginapan / Homestay</option>
+                <option value="transport">Armada Transportasi</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="addDestSelect">Destinasi</label>
+              <select class="field-input" id="addDestSelect"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="addNameInput" id="addNameLabel">Nama Properti</label>
+              <input class="field-input" id="addNameInput" type="text" required placeholder="Contoh: Homestay Paltuding Asri" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="addSubSelect" id="addSubLabel">Tier Properti</label>
+              <select class="field-input" id="addSubSelect"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="addCapInput">Kapasitas Orang</label>
+              <input class="field-input mono-data" id="addCapInput" type="number" min="1" max="20" value="4" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="addPriceInput">Tarif (Rp / mlm atau hr)</label>
+              <input class="field-input mono-data" id="addPriceInput" type="number" min="50000" step="5000" value="480000" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="addDistInput">Jarak ke Destinasi (km)</label>
+              <input class="field-input mono-data" id="addDistInput" type="number" min="0.2" max="10" step="0.1" value="1.1" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Simpan Komponen</button>
+        </form>
+      </div>
+    </section>
+
+    <div class="stays-toolbar">
+      <h2>Daftar Inventori Aktif</h2>
+      <div class="seg-mini" id="inventoryTabGroup" role="group" aria-label="Pilih kategori inventori">
+        <button type="button" class="seg-btn active" data-inv-tab="accommodation">Penginapan Lokal</button>
+        <button type="button" class="seg-btn" data-inv-tab="transport">Armada Transportasi</button>
+      </div>
+    </div>
+
+    <div class="inv-grid" id="inventoryGrid"></div>
+  </main>
+
+  <dialog id="savedDialog" class="drawer-dialog" closedby="any" aria-labelledby="savedTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="savedTitle">Riwayat Paket Kustom Tersimpan</h2>
+          <span class="field-hint">Daftar rencana perjalanan kustom tersimpan</span>
+        </div>
+        <button type="button" id="closeSavedBtn" class="btn-outline">Tutup</button>
+      </div>
+      <div class="drawer-body">
+        <div class="undo-bar hidden" id="savedUndoBar">
+          <span data-undo-msg>Paket dihapus.</span>
+          <button type="button" class="btn-primary btn-sm" data-undo-btn>Urungkan</button>
+        </div>
+        <div id="savedList" class="history-list"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="floating-toast hidden" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="recommendation-engine.js"></script>
+  <script src="shared.js"></script>
+  <script src="mitra.js"></script>
+</body>
+</html>
