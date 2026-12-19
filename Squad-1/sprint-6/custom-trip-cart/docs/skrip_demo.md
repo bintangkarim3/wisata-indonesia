@@ -2,47 +2,40 @@
 
 ## Persiapan (sebelum demo)
 
-1. Branch `main` terbaru: `git pull upstream main`.
+1. Branch `main` terbaru: `git pull origin main`.
 2. Dari `apps/mobile`: `flutter pub get`, `flutter analyze`, `flutter test`. Semuanya harus bersih.
 3. Jalankan aplikasi di perangkat atau emulator: `flutter run` (untuk Windows, nyalakan Developer Mode dulu).
-<<<<<<< HEAD
-4. Mode data: tiruan (`MockTripApi` dan `MockDestinationSearch`, sudah dipakai di `main.dart`).
-=======
-4. Mode data: tiruan (`MockTripApi`), bentuknya mengikuti respons API asli. Server proximity (#21) dan pemesanan belum ada di `main`.
->>>>>>> origin/main
+4. Mode data: tiruan (`MockTripApi` dan `MockDestinationSearch`), bentuknya mengikuti respons API asli. Alamat server diatur di satu tempat, `lib/data/api_config.dart`. Untuk memakai server asli: `flutter run --dart-define=USE_MOCK=false`. Dengan `USE_MOCK=false`, pencarian di layar telusur ikut memakai server asli (`ApiDestinationSearch`). Pemesanan belum punya endpoint, jadi tetap tiruan.
 5. Keranjang kosong sebelum mulai (hapus data aplikasi atau tekan kosongkan).
 
 ## Skenario
 
-| No  | Langkah                                                    | Yang ditunjukkan                                   |
-| --- | ---------------------------------------------------------- | -------------------------------------------------- |
-| 1   | Buka tab Telusur                                           | Daftar destinasi dengan rating dan paket           |
-| 2   | Ketik "prambanan" di kolom cari                            | Hasil tersaring                                    |
-| 3   | Tekan tombol keranjang di satu destinasi, pilih tanggal    | Tiket masuk keranjang (SnackBar)                   |
-| 4   | Ketuk kartu destinasi, buka tab Penginapan, tambahkan satu | Jarak, harga, kapasitas; item bertipe penginapan   |
-| 5   | Buka tab Kendaraan, tambahkan satu                         | Item bertipe transportasi                          |
-| 6   | Kembali, buka tab Keranjang                                | Tiga item dikelompokkan per jenis, total harga dan unit |
-| 7   | Ubah jumlah satu item                                      | Subtotal dan total ikut berubah                    |
-| 8   | Ubah tanggal satu item                                     | Tanggal berubah                                    |
-| 9   | Tambah jumlah penginapan melebihi 2                        | Ditolak dengan pesan kapasitas                     |
-| 10  | Ubah tanggal item ke tanggal yang sudah lewat              | Ditolak dengan pesan error                         |
-| 11  | Hapus satu item                                            | Total berkurang                                    |
-| 12  | Tutup lalu buka lagi aplikasi                              | Keranjang masih ada (tersimpan lokal)              |
-| 13  | Tekan Checkout, lalu Pesan sekarang                        | Ringkasan item dan total, kode booking `NGO-MOCK-0001` |
-| 14  | (Opsional) Ketik "error" di kolom cari                     | Keadaan error dan tombol Coba lagi                 |
-
+| No  | Langkah                                                                                                                                                                             | Yang ditunjukkan                                                                                                                                                                                                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Buka tab Telusur                                                                                                                                                                    | Daftar destinasi dengan rating, paket, dan harga tiket. Tiga keadaan harga: "Tiket gratis" (Jalan Malioboro), "Tiket Rp 50.000" (Candi Prambanan), "Harga tiket belum tersedia" (Tugu Yogyakarta)                                                                                           |
+| 2   | Ketik "prambanan" di kolom cari                                                                                                                                                     | Hasil tersaring                                                                                                                                                                                                                                                                             |
+| 3   | Tekan tombol keranjang di Candi Prambanan, pilih tanggal, tekan OK                                                                                                                  | Tiket masuk keranjang (SnackBar)                                                                                                                                                                                                                                                            |
+| 4   | Hapus teks di kolom cari. Tekan tombol keranjang di Tugu Yogyakarta, pilih tanggal, tekan OK                                                                                        | Item tanpa harga tetap bisa masuk keranjang                                                                                                                                                                                                                                                 |
+| 5   | Ketuk kartu satu destinasi, buka tab Penginapan. Tekan tombol keranjang di "[DEMO] Homestay Malioboro", pilih tanggal masuk hari ini dan tanggal keluar 3 hari kemudian, tekan Save | Pemilih rentang tanggal untuk penginapan. Hotel yang kamarnya habis berada di bawah dan tidak bisa ditambah                                                                                                                                                                                 |
+| 6   | Buka tab Kendaraan. Tekan tombol keranjang di "[DEMO] Rental Mobil Tugu", pilih tanggal, tekan OK, lalu di kotak "Lama sewa (hari)" tekan + sekali (jadi 2 hari) dan tekan Tambah   | Kendaraan per hari meminta durasi. Rental per jam meminta jam, dan per perjalanan tidak meminta durasi                                                                                                                                                                                      |
+| 7   | Kembali, buka tab Keranjang                                                                                                                                                         | Item dikelompokkan per jenis. Homestay: "Rp 250.000 × 1 × 3 malam = Rp 750.000". Mobil: "Rp 600.000 × 1 × 2 hari = Rp 1.200.000". Tiket Prambanan: "Rp 50.000 × 1 = Rp 50.000". Tugu: "Harga belum tersedia". Total Rp 2.000.000 dengan catatan bahwa total belum termasuk item tanpa harga |
+| 8   | Tekan + pada tiket Prambanan satu kali                                                                                                                                              | Subtotal jadi Rp 100.000, total ikut naik jadi Rp 2.050.000                                                                                                                                                                                                                                 |
+| 9   | Tekan + pada penginapan sampai melebihi 4 kamar (percobaan ke-4 dari jumlah awal 1)                                                                                                 | Ditolak dengan pesan kapasitas. Subtotal penginapan ikut naik per kamar dan per malam                                                                                                                                                                                                       |
+| 10  | Ubah tanggal satu item ke tanggal yang sudah lewat (kalender bisa mundur)                                                                                                           | Ditolak dengan pesan "Tanggal tidak boleh sudah lewat."                                                                                                                                                                                                                                     |
+| 11  | Di keranjang, tekan tombol "Lama sewa" pada Rental Mobil Tugu, ubah jadi 3 hari, tekan Simpan. Lalu tekan tombol tanggal pada Homestay dan pilih rentang baru                       | Lama sewa dan rentang tanggal bisa diubah setelah masuk keranjang. Subtotal dan total ikut berubah                                                                                                                                                                                          |
+| 12  | Hapus Rental Mobil Tugu                                                                                                                                                             | Total berkurang                                                                                                                                                                                                                                                                             |
+| 13  | Tutup lalu buka lagi aplikasi                                                                                                                                                       | Keranjang masih ada (tersimpan lokal)                                                                                                                                                                                                                                                       |
+| 14  | Tekan Checkout, lalu Pesan sekarang                                                                                                                                                 | Ringkasan item dan total, kode booking `NGO-MOCK-0001`                                                                                                                                                                                                                                      |
+| 15  | (Opsional) Ketik "error" di kolom cari                                                                                                                                              | Keadaan error dan tombol Coba lagi                                                                                                                                                                                                                                                          |
 
 ## Hal yang perlu disampaikan ke PO
 
-<<<<<<< HEAD
-- Pencarian destinasi di layar telusur memakai data tiruan karena `TripApi` belum punya fungsi pencarian.
-- Harga tiket destinasi memakai angka tetap Rp 25.000 karena hasil pencarian tidak membawa harga tiket.
-- Penginapan, kendaraan, dan pemesanan memakai data tiruan karena endpoint #21 belum tersedia.
-=======
-- Klien API sudah mengikuti kontrak nyata: destinasi terdekat (Sprint 2), pencarian dengan paket dan skor (Sprint 4), dan penginapan serta kendaraan terdekat (#21).
-- Demo memakai data tiruan karena server proximity belum tersedia di `main`.
->>>>>>> origin/main
+- Demo ini memakai data tiruan. Pencarian di layar telusur bisa memakai server Sprint 4 lewat `ApiDestinationSearch` (`USE_MOCK=false`), tetapi belum diuji terhadap server asli.
+- Hasil pencarian dari server (#16) belum membawa harga tiket. Aplikasi sudah siap lewat field `ticketPrice` (boleh kosong): harga ditampilkan kalau ada, dan "Harga tiket belum tersedia" kalau kosong. Harga di demo ini diisi tiruan.
+- Penginapan, kendaraan, dan pemesanan memakai data tiruan. Server proximity (#21) sudah tersedia dan `ApiConfig` sudah siap, tetapi aplikasi belum dijalankan terhadap server asli.
+- Subtotal sudah menghitung jumlah malam (penginapan) dan durasi (kendaraan per hari dan per jam). Rentang tanggal penginapan dan lama sewa kendaraan bisa diubah di keranjang, dan checkout menampilkan periodenya.
 - Pemesanan belum benar-benar tersimpan di server.
+- Langkah 10 (tanggal yang sudah lewat) hanya bisa dicoba karena `demoAllowPastDates = true` di `cart_screen.dart`. Nilainya harus diubah ke `false` untuk rilis.
 
 ## Rencana cadangan
 

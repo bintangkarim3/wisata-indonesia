@@ -1,0 +1,9 @@
+{
+  "name": "nusantarago-issue22-dss-payout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only DSS dashboard for Issue #22 partner ticket payouts",
+  "scripts": {"start": "node server.js", "test": "node --test test/*.test.js"},
+  "dependencies": {"express": "^4.22.3", "pg": "^8.13.1"},
+  "engines": {"node": ">=20"}
+}

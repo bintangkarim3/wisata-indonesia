@@ -1,0 +1,79 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "regency_id": 5315,
+    "name": "Kabupaten Manggarai Barat",
+    "count": 4,
+    "last_updated": "2026-12-14T05:09:01.446Z"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.8877,
+          -8.4967
+        ]
+      },
+      "properties": {
+        "id": "dadee05f-6c31-48e2-bf2d-c2d909a8d559",
+        "name": "Labuan Bajo",
+        "slug": "labuan-bajo",
+        "category": "Wisata Alam",
+        "address": "Labuan Bajo, Komodo"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.76,
+          -8.52
+        ]
+      },
+      "properties": {
+        "id": "90b15612-5c58-410c-accc-78ddf309ffb7",
+        "name": "Pulau Kanawa",
+        "slug": "pulau-kanawa",
+        "category": "Wisata Alam",
+        "address": "Kepulauan Komodo"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.49,
+          -8.55
+        ]
+      },
+      "properties": {
+        "id": "e85a0aab-0fe0-4ee0-8cd7-ca16ff544cec",
+        "name": "Pulau Komodo",
+        "slug": "pulau-komodo",
+        "category": "Wisata Alam",
+        "address": "Taman Nasional Komodo"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.583,
+          -8.65
+        ]
+      },
+      "properties": {
+        "id": "9bc8c19e-0cb1-406f-9fc7-0de157554cea",
+        "name": "Pulau Padar",
+        "slug": "pulau-padar",
+        "category": "Wisata Alam",
+        "address": "Taman Nasional Komodo"
+      }
+    }
+  ]
+}

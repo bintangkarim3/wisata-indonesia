@@ -4,6 +4,7 @@ import '../../../../data/repositories/trip_api.dart';
 import '../../../../domain/models/cart_item.dart';
 import '../../../core/format.dart';
 import '../view_models/cart_controller.dart';
+import 'price_line.dart';
 
 /// Ringkasan checkout: daftar item dan total akhir.
 class CheckoutScreen extends StatefulWidget {
@@ -20,12 +21,35 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _busy = false;
 
   String _typeLabel(CartItemType t) => switch (t) {
-        CartItemType.destination => 'Destinasi',
-        CartItemType.accommodation => 'Penginapan',
-        CartItemType.transport => 'Transportasi',
-      };
+    CartItemType.destination => 'Destinasi',
+    CartItemType.accommodation => 'Penginapan',
+    CartItemType.transport => 'Transportasi',
+  };
+
+  /// Keranjang tersimpan di perangkat, jadi bisa berisi tanggal yang sudah lewat.
+  List<CartItem> _expiredItems() {
+    final n = DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    return widget.cart.items.where((i) {
+      final d = i.date;
+      return d != null && DateTime(d.year, d.month, d.day).isBefore(today);
+    }).toList();
+  }
 
   Future<void> _book() async {
+    final expired = _expiredItems();
+    if (expired.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Tanggal sudah lewat: ${expired.map((i) => i.name).join(', ')}. '
+            'Ubah tanggalnya di keranjang.',
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() => _busy = true);
     try {
       final code = await widget.api.createBooking(widget.cart.items);
@@ -37,8 +61,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           content: Text('Kode booking: $code'),
           actions: [
             TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK')),
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('OK'),
+            ),
           ],
         ),
       );
@@ -49,6 +74,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      // Error jaringan (tidak ada koneksi, timeout) bukan TripApiException.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal memesan. Periksa koneksi lalu coba lagi.'),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -67,11 +100,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 for (final item in cart.items)
                   ListTile(
                     title: Text(item.name),
-                    subtitle: Text('${_typeLabel(item.type)} • '
-                        '${item.date == null ? 'tanggal belum dipilih' : dateLabel(item.date!)}\n'
-                        '${item.quantity} × ${rupiah(item.unitPrice)}'),
+                    subtitle: Text(
+                      '${_typeLabel(item.type)} • ${scheduleLine(item)}\n'
+                      '${priceLine(cart, item)}',
+                    ),
                     isThreeLine: true,
-                    trailing: Text(rupiah(item.subtotal)),
+                    trailing: Text(
+                      cart.subtotalOf(item) == null
+                          ? '-'
+                          : rupiah(cart.subtotalOf(item)!),
+                    ),
                   ),
               ],
             ),
@@ -85,10 +123,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Total (${cart.totalQuantity} unit)'),
-                    Text(rupiah(cart.totalPrice),
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      rupiah(cart.totalPrice),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ],
                 ),
+                if (unpricedNote(cart) != null)
+                  Text(
+                    unpricedNote(cart)!,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _busy || cart.isEmpty ? null : _book,

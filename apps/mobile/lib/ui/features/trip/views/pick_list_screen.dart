@@ -4,6 +4,7 @@ import '../../../../data/repositories/trip_api.dart';
 import '../../../../domain/models/cart_item.dart';
 import '../../../../domain/models/proximity.dart';
 import '../../../core/format.dart';
+import '../../../core/perf_log.dart';
 import '../../cart/view_models/cart_controller.dart';
 import '../../cart/views/add_to_cart.dart';
 
@@ -18,6 +19,7 @@ class TripOption {
     required this.type,
     this.capacity,
     this.available = true,
+    this.priceUnit = PriceUnit.perTicket,
   });
 
   final String id;
@@ -36,6 +38,9 @@ class TripOption {
 
   /// False kalau tidak bisa dipesan (misalnya kamar habis).
   final bool available;
+
+  /// Satuan harga: penginapan per malam, kendaraan sesuai data server.
+  final PriceUnit priceUnit;
 }
 
 /// Daftar penginapan atau kendaraan terdekat dari sebuah destinasi,
@@ -64,9 +69,15 @@ class _PickListScreenState extends State<PickListScreen> {
   late Future<List<TripOption>> _future = _load();
 
   Future<List<TripOption>> _load() async {
+    final label = widget.type.name;
+    PerfLog.start('terdekat-$label');
+    PerfLog.start('api-terdekat-$label');
     if (widget.type == CartItemType.accommodation) {
-      final r = await widget.api
-          .proximity(widget.destinationId, type: 'accommodation');
+      final r = await widget.api.proximity(
+        widget.destinationId,
+        type: 'accommodation',
+      );
+      PerfLog.stop('api-terdekat-$label');
       final options = r.accommodations.map(_fromStay).toList();
       // Yang tersedia di atas, yang habis di bawah.
       return [
@@ -74,8 +85,11 @@ class _PickListScreenState extends State<PickListScreen> {
         ...options.where((o) => !o.available),
       ];
     }
-    final r =
-        await widget.api.proximity(widget.destinationId, type: 'transport');
+    final r = await widget.api.proximity(
+      widget.destinationId,
+      type: 'transport',
+    );
+    PerfLog.stop('api-terdekat-$label');
     return r.transports.map(_fromTransport).toList();
   }
 
@@ -95,11 +109,13 @@ class _PickListScreenState extends State<PickListScreen> {
       type: CartItemType.accommodation,
       capacity: ok ? a.roomsAvailable : null,
       available: ok,
+      priceUnit: PriceUnit.perNight,
     );
   }
 
   TripOption _fromTransport(TransportService t) {
     final unit = switch (t.priceUnit) {
+      'per_hour' => ' / jam',
       'per_day' => ' / hari',
       'per_trip' => ' / perjalanan',
       _ => '',
@@ -107,6 +123,7 @@ class _PickListScreenState extends State<PickListScreen> {
     final scheme = switch (t.rentalScheme) {
       'with_driver' => 'dengan sopir',
       'without_driver' => 'tanpa sopir',
+      'per_route' => 'per rute',
       _ => t.rentalScheme,
     };
     return TripOption(
@@ -121,6 +138,7 @@ class _PickListScreenState extends State<PickListScreen> {
       price: t.basePrice,
       priceText: '${rupiah(t.basePrice)}$unit',
       type: CartItemType.transport,
+      priceUnit: PriceUnit.fromServer(t.priceUnit),
       // Kapasitas kendaraan = jumlah kursi (info), bukan batas jumlah unit.
     );
   }
@@ -156,6 +174,7 @@ class _PickListScreenState extends State<PickListScreen> {
         if (options.isEmpty) {
           return const Center(child: Text('Belum ada data di sekitar sini'));
         }
+        PerfLog.stopAfterFrame('terdekat-${widget.type.name}');
         return ListView.separated(
           itemCount: options.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
@@ -170,18 +189,22 @@ class _PickListScreenState extends State<PickListScreen> {
                 icon: const Icon(Icons.add_shopping_cart),
                 onPressed: !o.available
                     ? null
-                    : () => pickDateAndAdd(
-                          context,
-                          widget.cart,
-                          (date) => CartItem(
-                            id: o.id,
-                            type: o.type,
-                            name: o.name,
-                            unitPrice: o.price,
-                            capacity: o.capacity,
-                            date: date,
-                          ),
+                    : () => pickScheduleAndAdd(
+                        context,
+                        widget.cart,
+                        o.priceUnit,
+                        (start, end, duration) => CartItem(
+                          id: o.id,
+                          type: o.type,
+                          name: o.name,
+                          unitPrice: o.price,
+                          priceUnit: o.priceUnit,
+                          capacity: o.capacity,
+                          startDate: start,
+                          endDate: end,
+                          duration: duration,
                         ),
+                      ),
               ),
             );
           },
