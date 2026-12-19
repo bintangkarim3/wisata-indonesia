@@ -6,6 +6,13 @@
  * Deskripsi: Entry point server Express (PORT 3004) untuk layanan SOS & Audit Issue #40.
  */
 
-// TODO (George):
-// 1. Muat konfigurasi dotenv
-// 2. Impor app dari ./app dan jalankan app.listen pada PORT 3004
+require("dotenv").config();
+const app = require("./app");
+
+const PORT = Number(process.env.PORT) || 3004;
+
+app.listen(PORT, () => {
+  console.log(
+    `[Sprint 6 - Issue #40] Server SOS & Audit berjalan di http://localhost:${PORT}`,
+  );
+});
