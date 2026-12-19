@@ -1,22 +1,10 @@
--- Sprint 8 · Squad 1 · #36 (sisi server) · Data uji BESAR, 38 provinsi
---
--- Tujuan: mengukur API pada data yang mendekati skala nyata, bukan hanya beberapa baris demo.
--- Jalankan HANYA di database uji terpisah (lihat README-dicho.md), bukan di database tim.
---
--- Semua data di sini SINTETIS: nama berawalan "[UJI]" / slug "uji-...", alamat "[UJI] ...".
--- Angka acak memakai setseed, jadi isi data sama setiap kali dijalankan di database kosong.
---
--- Ukuran bisa diatur:  psql ... -v jumlah=10000 -f sql/01_seed_data_besar.sql   (default 5000)
---   destinasi   = jumlah
---   penginapan  = jumlah / 2   (masing-masing 1-3 tipe kamar)
---   transportasi= jumlah / 4
---   paket       = jumlah / 10  (masing-masing 1-3 destinasi)
--- Sekitar 15% destinasi dan 40% penginapan/transportasi sengaja dikumpulkan di sekitar
--- Tugu Yogyakarta (radius ±10 km), supaya endpoint nearby dan proximity diuji dalam kondisi padat.
---
--- Prasyarat (urut): Squad-1/sprint-1/schema.sql, tabel Squad 4, sql/00_tabel_paket_uji.sql,
--- Squad-1/sprint-4/integrasi/sql/01_destination_rekomendasi.sql.
--- Aman dijalankan berulang kali (baris yang sudah ada dilewati).
+-- Data uji besar untuk audit API #36
+-- Isinya data palsu (nama "[UJI] ...", slug "uji-destinasi-..."), jangan dijalankan di database tim.
+-- Default 5000 destinasi, 2500 penginapan, 1250 transportasi, 500 paket.
+-- Bisa diubah: psql ... -v jumlah=10000 -f 01_seed_data_besar.sql
+-- Sebagian data sengaja ditaruh dekat Tugu Yogyakarta biar nearby & proximity dapat hasil banyak.
+-- Jalankan setelah schema.sql, tabel Squad 4, 00_tabel_paket_uji.sql, dan
+-- sprint-4/integrasi/sql/01_destination_rekomendasi.sql.
 
 \if :{?jumlah}
 \else
@@ -26,7 +14,7 @@
 BEGIN;
 SELECT setseed(0.36);
 
--- 38 provinsi (kode Kemendagri) dengan titik tengah perkiraan dan sebaran (derajat).
+-- 38 provinsi: kode, nama, titik tengah kira-kira, sebaran (derajat)
 CREATE TEMP TABLE uji_provinsi (id int, name text, lat float8, lng float8, sebaran float8) ON COMMIT DROP;
 INSERT INTO uji_provinsi VALUES
   (11,'Aceh',4.70,96.75,1.0),(12,'Sumatera Utara',2.20,99.05,1.0),(13,'Sumatera Barat',-0.75,100.55,0.8),
@@ -45,7 +33,7 @@ INSERT INTO uji_provinsi VALUES
 
 INSERT INTO provinces (id, name) SELECT id, name FROM uji_provinsi ON CONFLICT DO NOTHING;
 
--- Satu kabupaten uji per provinsi (kode xx99, tidak dipakai Kemendagri), hanya untuk provinsi yang ada.
+-- 1 kabupaten uji per provinsi, kodenya xx99 biar ga bentrok
 INSERT INTO regencies (id, province_id, name)
 SELECT p.id * 100 + 99, p.id, '[UJI] Wilayah Uji ' || p.name
 FROM provinces p JOIN uji_provinsi u ON u.id = p.id
@@ -56,10 +44,10 @@ INSERT INTO categories (name, slug) VALUES
   ('Buatan','buatan'),('Desa Wisata','desa-wisata'),('Religi','religi')
 ON CONFLICT DO NOTHING;
 
--- Titik pusat cluster padat = Tugu Yogyakarta.
+-- titik Tugu Yogyakarta
 CREATE TEMP TABLE uji_pusat ON COMMIT DROP AS SELECT -7.78278::float8 AS lat, 110.36708::float8 AS lng;
 
--- Provinsi yang benar-benar ada di database, diberi nomor urut untuk dibagi rata.
+-- provinsi yang ada di database + nomor urut
 CREATE TEMP TABLE uji_prov_ada ON COMMIT DROP AS
 SELECT u.*, row_number() OVER (ORDER BY u.id)::int AS rn
 FROM uji_provinsi u JOIN provinces p ON p.id = u.id;
@@ -67,8 +55,7 @@ FROM uji_provinsi u JOIN provinces p ON p.id = u.id;
 CREATE TEMP TABLE uji_kategori ON COMMIT DROP AS
 SELECT array_agg(id ORDER BY id) AS ids FROM categories;
 
--- ===== Destinasi =====
--- Tiap destinasi ke-7 masuk cluster padat sekitar Tugu (provinsi 34); sisanya dibagi rata ke 38 provinsi.
+-- destinasi: tiap ke-7 di sekitar Tugu, sisanya dibagi ke 38 provinsi
 INSERT INTO destinations (name, slug, province_id, regency_id, category_id, coordinates, address,
                           status, rating_avg, review_count)
 SELECT
@@ -96,14 +83,14 @@ JOIN uji_prov_ada u ON u.rn = CASE
   ELSE 1 + g % (SELECT count(*)::int FROM uji_prov_ada) END
 ON CONFLICT (slug) DO NOTHING;
 
--- Skor rekomendasi k-NN untuk ±70% destinasi uji (sisanya BELUM_DINILAI).
+-- skor rekomendasi buat kira-kira 70% destinasi
 INSERT INTO destination_rekomendasi (destination_id, skor, model_version, bagian_data)
 SELECT d.id, round(random()::numeric, 3), 'uji-data-besar', NULL
 FROM destinations d
 WHERE d.slug LIKE 'uji-destinasi-%' AND random() < 0.7
 ON CONFLICT (destination_id) DO NOTHING;
 
--- ===== Mitra dan paket wisata =====
+-- mitra dan paket
 INSERT INTO users (id, role, name, email, password_hash, kyc_status)
 VALUES ('aaaaaaaa-0000-4000-8000-000000000036', 'partner', '[UJI] Mitra Uji', 'uji36@nusantarago.test', 'uji-hash', 'verified')
 ON CONFLICT DO NOTHING;
@@ -131,7 +118,7 @@ WHERE p.title LIKE '[UJI] Paket Uji %'
   AND k <= 1 + abs(hashtext(p.id::text)) % 3
   AND NOT EXISTS (SELECT 1 FROM package_items pi WHERE pi.package_id = p.id);
 
--- ===== Penginapan (tabel Squad 4) =====
+-- penginapan + kamar
 INSERT INTO accommodations (name, accommodation_type, address, latitude, longitude, description)
 SELECT '[UJI] Penginapan ' || g,
        (ARRAY['Hotel','Homestay','Guest House','Villa','Resort'])[1 + g % 5],
@@ -154,7 +141,7 @@ WHERE a.name LIKE '[UJI] Penginapan %'
   AND k <= 1 + abs(hashtext(a.name)) % 3
 ON CONFLICT ON CONSTRAINT uq_accommodation_room_type DO NOTHING;
 
--- ===== Transportasi (tabel Squad 4) =====
+-- transportasi
 INSERT INTO transport_services (service_name, vehicle_type, rental_scheme, capacity, base_price, price_unit,
                                 address, latitude, longitude)
 SELECT '[UJI] Layanan Transportasi ' || g,
@@ -177,7 +164,6 @@ ON CONFLICT DO NOTHING;
 
 COMMIT;
 
--- Statistik terbaru supaya PostgreSQL memilih rencana query yang tepat.
 ANALYZE destinations;
 ANALYZE destination_rekomendasi;
 ANALYZE tour_packages;
@@ -186,7 +172,7 @@ ANALYZE accommodations;
 ANALYZE accommodation_rooms;
 ANALYZE transport_services;
 
-\echo '== Ringkasan data uji =='
+\echo 'Jumlah data:'
 SELECT 'destinasi (semua)' AS isi, COUNT(*) FROM destinations
 UNION ALL SELECT 'destinasi approved', COUNT(*) FROM destinations WHERE status = 'approved'
 UNION ALL SELECT 'provinsi berisi destinasi', COUNT(DISTINCT province_id) FROM destinations
