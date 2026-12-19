@@ -68,7 +68,33 @@ docker exec nusantarago-db psql -U nusantara -d uji36 -f /tmp/explain.sql | Out-
 Error `role "postgres" does not exist`, `\restrict`, dan `transaction_timeout` waktu menjalankan `schema.sql` bisa diabaikan.
 
 ## Hasil
-(belum diisi)
+
+### Waktu respons (ms)
+Data demo: 17 destinasi. Data besar: 5.017 destinasi di 38 provinsi.
+
+| Endpoint | Dingin demo | Dingin besar | Hangat demo | Hangat besar | Naik (hangat) |
+|---|---|---|---|---|---|
+| nearby Tugu 5 km | 47,5 | 49,5 | 1,7 | 2,8 | 1,6x |
+| pencarian tanpa kata kunci | 35,7 | 57,3 | 2,3 | 24,8 | 10,8x |
+| pencarian q=pantai | 36,7 | 41,3 | 2,2 | 7,7 | 3,5x |
+| proximity Tugu 5 km | 58,9 | 59,1 | 2,4 | 4,3 | 1,8x |
+
+Detail tiap ukur ada di `hasil/demo-sebelum.md` dan `hasil/besar-sebelum.md`.
+
+### Temuan
+1. Semua endpoint jauh di bawah target 2 detik, termasuk di data besar. Paling lama 60 ms.
+2. nearby dan proximity hampir tidak terpengaruh jumlah data. EXPLAIN menunjukkan keduanya memakai indeks GIST (`idx_destinations_geography_gist`, `idx_accommodations_geog_gist`, `idx_transport_services_geog_gist`), waktu eksekusi di bawah 10 ms.
+3. Request pertama (dingin) sekitar 35-60 ms, request berikutnya 2-25 ms. Selisihnya waktu membuka koneksi ke database, dan tidak bergantung pada jumlah data. Angka ini jauh lebih kecil dari temuan di laporan aplikasi (537-664 ms), jadi sebagian besar waktu request pertama di aplikasi kemungkinan berasal dari sisi aplikasi/emulator, bukan dari server.
+4. Pencarian tanpa kata kunci satu-satunya yang naik cukup besar (10,8x). Di `hasil/explain-besar-sebelum.txt` terlihat daftar paket disusun untuk setiap destinasi approved (`loops=3999`) sebelum diambil 20 teratas, dan bagian ini memakai 13.857 dari 14.027 buffer.
+5. Respons terbesar 8,3 KB, belum ada yang memakai gzip.
+
+### Optimasi
+Tidak ada perubahan kode. Semua endpoint sudah di bawah target, dan menjelang UAT kode Sprint 2, 4, dan 5 yang dipakai aplikasi tidak diubah.
+
+Rekomendasi:
+- **Pencarian:** susun daftar paket hanya untuk destinasi di halaman yang diminta (urutkan dan ambil 20 dulu, baru susun paketnya). Hasil API tidak berubah karena yang diubah hanya urutan prosesnya. Belum dimasukkan karena query ini milik Sprint 4 (#16) dan sebaiknya dikerjakan bersama Roro setelah UAT.
+- **Gzip dan Cache-Control/ETag:** belum perlu selama respons masih di bawah 10 KB.
+- **Request pertama:** bisa dikurangi dengan membuka koneksi database saat server dinyalakan, tapi selisihnya hanya sekitar 40 ms.
 
 ## Batasan
 - Server dan database di laptop yang sama, tidak ada latensi jaringan
