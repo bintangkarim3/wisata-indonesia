@@ -8,6 +8,166 @@
 <body>
   <!-- TODO (Imanuel): Bangun UI simulasi Tombol SOS Darurat, peta/koordinat GPS, pos SAR terdekat, dan banner peringatan BMKG -->
   <h1>Demo Tombol Darurat SOS BMKG/SAR (Sprint 6 - Issue #40)</h1>
-  <p>Kerangka tampilan siap diisi oleh Imanuel.</p>
-</body>
-</html>
+  <p class="subtitle">Simulasi layanan darurat wisatawan dan peringatan cuaca/gempa dari BMKG (Sprint 6 - Issue #40)</p>
+
+      <div class="card">
+        <h2 style="font-size: 16px; margin-top: 0;">1. Pemicu SOS Darurat</h2>
+        <div class="coord-group">
+          <div>
+            <span class="label">Latitude</span>
+            <input type="number" id="lat" step="any" placeholder="-7.6069" />
+          </div>
+          <div>
+            <span class="label">Longitude</span>
+            <input type="number" id="lon" step="any" placeholder="110.2043" />
+          </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <span class="label">Jenis Darurat</span>
+          <select id="emergencyType" style="padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; width: 100%;">
+            <option value="medical">Kesehatan (Medical)</option>
+            <option value="accident">Kecelakaan (Accident)</option>
+            <option value="lost">Hilang (Lost)</option>
+            <option value="general">Umum</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <span class="label">Catatan</span>
+          <input type="text" id="notes" placeholder="Contoh: Kecelakaan motor di dekat Borobudur" />
+        </div>
+        <button class="btn btn-sos" id="btnSos">🚨 Tekan Tombol SOS</button>
+        <div id="sosResult" class="alert-box alert-waspada" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 16px; margin-top: 0;">2. Peringatan Cuaca & Gempa dari BMKG</h2>
+        <div style="margin-bottom: 12px;">
+          <span class="label">Provinsi</span>
+          <input type="text" id="province" placeholder="Bali" />
+        </div>
+        <button class="btn btn-secondary" id="btnBmkg">🌤 Cek Peringatan BMKG</button>
+        <div id="bmkgResult"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 16px; margin-top: 0;">3. Pos SAR Terdekat</h2>
+        <p style="font-size: 14px; color: #6b7280;">Daftar pos SAR / Polsek / Posko Wisata terdekat dari koordinat yang dimasukkan.</p>
+        <table id="sarTable">
+          <thead>
+            <tr>
+              <th>Nama Pos</th>
+              <th>Tipe</th>
+              <th>Provinsi</th>
+              <th>Jarak (km)</th>
+              <th>Telepon</th>
+            </tr>
+          </thead>
+          <tbody id="sarTableBody">
+            <tr><td colspan="5" class="empty">Masukkan koordinat dan tekan tombol SOS untuk melihat pos terdekat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const sarPosts = [
+        { id: "sar-001", name: "Basarnas Yogyakarta (Borobudur)", type: "BASARNAS", phone: "+62 274 886123", province: "Yogyakarta", lat: -7.6069, lon: 110.2043 },
+        { id: "sar-002", name: "Pos SAR Bromo", type: "BASARNAS", phone: "+62 335 441209", province: "Jawa Timur", lat: -7.9425, lon: 112.9530 },
+        { id: "sar-003", name: "Pos SAR Labuan Bajo", type: "BASARNAS", phone: "+62 385 215006", province: "Nusa Tenggara Timur", lat: -8.4989, lon: 119.8696 },
+        { id: "sar-004", name: "Pos SAR Danau Toba", type: "BASARNAS", phone: "+62 624 21566", province: "Sumatera Utara", lat: 2.6167, lon: 98.8167 },
+        { id: "polsek-001", name: "Polsek Pantai Kuta", type: "POLSEK", phone: "+62 361 751234", province: "Bali", lat: -8.7197, lon: 115.1685 },
+        { id: "posko-001", name: "Posko Wisata Danau Toba", type: "POSKO_WISATA", phone: "+62 624 22100", province: "Sumatera Utara", lat: 2.6500, lon: 98.8333 },
+      ];
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLon = ((lon2 - lon1) * Math.PI) / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      }
+
+      const btnSos = document.getElementById("btnSos");
+      const btnBmkg = document.getElementById("btnBmkg");
+      const sosResult = document.getElementById("sosResult");
+      const bmkgResult = document.getElementById("bmkgResult");
+      const sarTableBody = document.getElementById("sarTableBody");
+
+      btnSos.addEventListener("click", () => {
+        const lat = parseFloat(document.getElementById("lat").value);
+        const lon = parseFloat(document.getElementById("lon").value);
+        const type = document.getElementById("emergencyType").value;
+        const notes = document.getElementById("notes").value;
+
+        if (!lat || !lon) {
+          alert("Masukkan latitude dan longitude terlebih dahulu.");
+          return;
+        }
+
+        const alertId = "sos-" + Date.now().toString(36);
+        let nearest = null;
+        let minDist = Infinity;
+        for (const p of sarPosts) {
+          const d = haversineKm(lat, lon, p.lat, p.lon);
+          if (d < minDist) { minDist = d; nearest = p; }
+        }
+
+        sosResult.style.display = "block";
+        sosResult.className = "alert-box alert-waspada";
+        sosResult.innerHTML = `
+          <strong>⚠️ Sinyal Darurat Terkirim</strong><br>
+          ID: <code>${alertId}</code><br>
+          Status: <span class="status-badge status-active">ACTIVE</span><br>
+          Pos SAR Terdekat: ${nearest.name} (${nearest.distance_km.toFixed(2)} km)<br>
+          Koordinat: ${lat.toFixed(4)}, ${lon.toFixed(4)}<br>
+          Jenis: ${type} | ${notes || "-"}<br>
+          Waktu: ${new Date().toLocaleString()}
+        `;
+
+        renderSarTable(lat, lon);
+      });
+
+      btnBmkg.addEventListener("click", () => {
+        const province = document.getElementById("province").value.trim() || "Bali";
+        const warnings = [
+          { id: "w1", type: "cuaca_ekstrem", title: "Hujan Lebat", area: "Bali", level: "WASPADA", desc: "Hujan lebat di pantai selatan Bali." },
+          { id: "w2", type: "gempa", title: "Gempa Bumi M 4.8", area: "Jawa Timur", level: "SIAGA", desc: "Gempa di Pantai Selatan Jawa Timur." },
+          { id: "w3", type: "cuaca_ekstrem", title: "Ombak Tinggi", area: "Nusa Tenggara Timur", level: "AWAS", desc: "Ombak hingga 4-6 meter di Laut Hindia." },
+        ];
+
+        let filtered = warnings;
+        if (province) {
+          filtered = warnings.filter(w => w.area.toLowerCase() === province.toLowerCase());
+          if (filtered.length === 0) filtered = warnings;
+        }
+
+        bmkgResult.innerHTML = `
+          <h3 style="font-size: 16px; margin: 0 0 12px;">Peringatan BMKG${province ? " - " + province : ""}</h3>
+          ${filtered.map(w => `
+            <div class="alert-box alert-${w.level.toLowerCase()}">
+              <strong>${w.title}</strong> (${w.area})<br>
+              Level: <span class="status-badge status-${w.level.toLowerCase()}">${w.level}</span><br>
+              ${w.desc}<br>
+              <small>Diterbitkan: ${new Date().toLocaleString()}</small>
+            </div>
+          `).join("")}
+        `;
+      });
+
+      function renderSarTable(lat, lon) {
+        const withDist = sarPosts.map(p => ({ ...p, dist: haversineKm(lat, lon, p.lat, p.lon) }))
+          .sort((a, b) => a.dist - b.dist);
+        sarTableBody.innerHTML = withDist.map(p => `
+          <tr>
+            <td>${p.name}</td>
+            <td>${p.type}</td>
+            <td>${p.province}</td>
+            <td>${p.dist.toFixed(2)}</td>
+            <td>${p.phone}</td>
+          </tr>
+        `).join("");
+      }
+    </script>
+  </body>
+  </html>
