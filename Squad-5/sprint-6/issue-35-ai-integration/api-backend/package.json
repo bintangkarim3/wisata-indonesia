@@ -1,0 +1,15 @@
+{
+  "name": "api-backend-itinerary",
+  "version": "1.0.0",
+  "description": "Backend API untuk Generator Itinerary Wisata (Issue #35 - Bagian Ezekiel)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/itinerary.test.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "uuid": "^9.0.0"
+  }
+}

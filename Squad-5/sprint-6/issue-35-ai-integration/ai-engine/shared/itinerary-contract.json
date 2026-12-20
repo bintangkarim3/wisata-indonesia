@@ -1,0 +1,42 @@
+{
+  "endpoint": "POST /api/v1/ai/itinerary/generate",
+  "input": {
+    "destination": "string (wajib): Nama kota/wisata tujuan",
+    "duration_days": "integer 1-7 (wajib): Durasi perjalanan",
+    "preferences": "array string (opsional): Preferensi wisatawan, mis. [\"alam\", \"budaya\", \"kuliner\"]",
+    "budget_level": "string enum: hemat|menengah|mewah (opsional, default: menengah)"
+  },
+  "output": {
+    "itinerary_id": "string UUID",
+    "destination": "string",
+    "duration_days": "integer",
+    "preferences": "array string",
+    "budget_level": "string",
+    "days": [
+      {
+        "day": "integer",
+        "activities": [
+          {
+            "time": "string HH:MM",
+            "place": "string",
+            "duration_minutes": "integer",
+            "category": "string",
+            "notes": "string"
+          }
+        ],
+        "estimated_cost_idr": "integer"
+      }
+    ],
+    "total_estimated_cost_idr": "integer",
+    "generated_at": "ISO 8601",
+    "model": "string",
+    "status": "enum: success|error"
+  },
+  "error_codes": {
+    "INVALID_INPUT": "Parameter input tidak valid",
+    "AI_TIMEOUT": "Gemini API tidak merespons dalam batas waktu",
+    "QUOTA_EXCEEDED": "Kuota Gemini API terlampaui",
+    "PARSE_ERROR": "Hasil AI tidak dapat diurai menjadi JSON",
+    "AI_CONFIG_ERROR": "GEMINI_API_KEY tidak diatur di environment"
+  }
+}

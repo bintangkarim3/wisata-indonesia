@@ -1,0 +1,14 @@
+{
+  "name": "ai-engine-itinerary",
+  "version": "1.0.0",
+  "description": "AI Engine untuk Generator Itinerary Wisata (Gemini API) - Bagian Michael, Issue #35",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node tests/config.test.js && node tests/index.test.js && node tests/gemini-client.test.js && node tests/prompt-builder.test.js && node tests/parser.test.js"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2",
+    "uuid": "^9.0.0"
+  }
+}
