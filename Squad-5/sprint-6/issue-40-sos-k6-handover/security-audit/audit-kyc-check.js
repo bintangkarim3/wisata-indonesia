@@ -8,7 +8,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const REPO_ROOT = path.resolve(__dirname, "../../..");
+const REPO_ROOT = path.resolve(__dirname, "../../../..");
 const SQUAD5_DIR = path.join(REPO_ROOT, "Squad-5");
 
 function readFileSafe(relPath) {
@@ -94,10 +94,17 @@ function runAudit() {
     );
   }
   //    3. Periksa Sprint 1: Penyimpanan password user mock
-  const usersMock =
-    readFileSafe("Squad-5/sprint-1/services/api-core/src/data/users.mock.js") ||
-    "";
-  if (usersMock.includes("rahasia123")) {
+  const usersMock = readFileSafe(
+    "Squad-5/sprint-1/services/api-core/src/data/users.mock.js",
+  );
+  if (!usersMock) {
+    recordCheck(
+      "SEC-03",
+      "Penyimpanan Password User (Sprint 1)",
+      "FAIL",
+      "File users.mock.js tidak ditemukan.",
+    );
+  } else if (usersMock.includes("rahasia123")) {
     recordCheck(
       "SEC-03",
       "Penyimpanan Password User (Sprint 1)",
@@ -238,5 +245,9 @@ function runAudit() {
   console.log(
     "=================================================================\n",
   );
+
+  if (failCount > 0) {
+    process.exit(1);
+  }
 }
 runAudit();
