@@ -21,17 +21,17 @@ function securityHeaders(req, res, next) {
 }
 
 // Rate limiting middleware
-function createRateLimiter({ windowsMs, maxRequests }) {
+function createRateLimiter({ windowMs, maxRequests }) {
   const hist = new Map();
 
   return (req, res, next) => {
-    const clientIp = req.ip || req.soceket.remoteAddress || "unknown";
+    const clientIp = req.ip || req.socket.remoteAddress || "unknown";
     const now = Date.now();
     let entry = hist.get(clientIp);
 
     if (!entry || entry.resetAt <= now) {
-      entry = { count: 0, resetAt: now + windowsMs };
-      hits.set(clientIp, entry);
+      entry = { count: 0, resetAt: now + windowMs };
+      hist.set(clientIp, entry);
     }
 
     entry.count += 1;
