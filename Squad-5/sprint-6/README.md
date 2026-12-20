@@ -9,9 +9,9 @@
 
 ## 📋 Daftar Tugas Squad 5 di Sprint 6
 
-| Issue | Judul Tugas | Penanggung Jawab | Folder Kerja |
-|---|---|---|---|
-| **#35** | Generator AI Itinerary (Gemini API) | Ezekiel Matheo Barus & Michael Devon Eka Putra | *(Disiapkan terpisah oleh tim AI)* |
+| Issue   | Judul Tugas                                                                          | Penanggung Jawab                                                     | Folder Kerja                                               |
+| ------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **#35** | Generator AI Itinerary (Gemini API)                                                  | Ezekiel Matheo Barus & Michael Devon Eka Putra                       | _(Disiapkan terpisah oleh Matheo dan Devon)_               |
 | **#40** | SOS BMKG/SAR, Load Testing K6 (2.000 VUs), Security Audit KYC & Handover Resmi ke PO | **George Blaciano Kunemara Putra** & **Imanuel Julival Lumban Gaol** | [`issue-40-sos-k6-handover/`](./issue-40-sos-k6-handover/) |
 
 ---
