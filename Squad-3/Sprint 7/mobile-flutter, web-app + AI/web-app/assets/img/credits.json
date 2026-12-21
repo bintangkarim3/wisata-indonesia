@@ -1,0 +1,105 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f42026461-960.jpg",
+   "files": [
+    "photo-f42026461-500.jpg",
+    "photo-f42026461-960.jpg"
+   ],
+   "id": "f42026461",
+   "alt": "Kawah Ijen crater",
+   "by": "Oakenchips",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kawah_Ijen_crater.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f147560727-960.jpg",
+   "files": [
+    "photo-f147560727-500.jpg",
+    "photo-f147560727-960.jpg"
+   ],
+   "id": "f147560727",
+   "alt": "Tegallalang Rice Terraces Bali 1",
+   "by": "Philip Nalangan",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tegallalang_Rice_Terraces_Bali_1.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f170793931-960.jpg",
+   "files": [
+    "photo-f170793931-500.jpg",
+    "photo-f170793931-960.jpg"
+   ],
+   "id": "f170793931",
+   "alt": "Dieng Plateau, Indonesia",
+   "by": "gardnergp",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dieng_Plateau,_Indonesia.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f59466255.jpg",
+   "files": [
+    "photo-f59466255-500.jpg",
+    "photo-f59466255-960.jpg",
+    "photo-f59466255.jpg"
+   ],
+   "id": "f59466255",
+   "alt": "Bedroom, Hôtel d'Abbaye, Paris May 2017",
+   "by": "Curt Smith from Bellevue, WA, USA",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bedroom,_H%C3%B4tel_d%27Abbaye,_Paris_May_2017.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f99550429.jpg",
+   "files": [
+    "photo-f99550429-500.jpg",
+    "photo-f99550429-960.jpg",
+    "photo-f99550429.jpg"
+   ],
+   "id": "f99550429",
+   "alt": "Antigua Guatemala - Fine Hotel Bedroom",
+   "by": "jjmusgrove",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Antigua_Guatemala_-_Fine_Hotel_Bedroom.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f61916291-960.jpg",
+   "files": [
+    "photo-f61916291-500.jpg",
+    "photo-f61916291-960.jpg"
+   ],
+   "id": "f61916291",
+   "alt": "Glamping (Unsplash)",
+   "by": "Cindy Chen cindychenc",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Glamping_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f198122810-960.jpg",
+   "files": [
+    "photo-f198122810-500.jpg",
+    "photo-f198122810-960.jpg"
+   ],
+   "id": "f198122810",
+   "alt": "The Reserve Garden Villa at Paradisus by Meliá Bali",
+   "by": "Paradisus Bali",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Reserve_Garden_Villa_at_Paradisus_by_Meli%C3%A1_Bali.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}
